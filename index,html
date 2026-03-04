@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PostHire — Launching Soon</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { overflow: hidden; font-family: sans-serif; background: #e5e7eb; }
+
+    /* Snow explorer fills full screen */
+    #root {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 1;
+    }
+    .canvas-wrapper {
+      width: 100vw; height: 100dvh; user-select: none;
+    }
+
+
+
+
+
+
+
+    /* ── POSTHIRE OVERLAY ── */
+    .posthire-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 10; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; overflow: hidden;
+    }
+    .posthire-scroll {
+      width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 6rem 2rem 8rem; pointer-events: auto;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .posthire-scroll::-webkit-scrollbar { display: none; }
+    .posthire-card {
+      max-width: 680px; width: 100%; min-width: 0;
+      text-align: center; color: #1a1a2e; pointer-events: auto;
+    }
+    .posthire-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(255,255,255,.75); border: 1px solid rgba(0,0,0,.1);
+      border-radius: 100px; padding: .4rem 1.2rem;
+      font-family: "Inter", sans-serif; font-size: .75rem; font-weight: 500;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: #333; margin-bottom: 2rem; backdrop-filter: blur(10px);
+    }
+    .posthire-title {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1.8rem, 8vw, 6rem); font-weight: 800;
+      line-height: 1; letter-spacing: -.03em; margin-bottom: .5rem;
+      color: #1a1a2e;
+      text-shadow: 0 2px 20px rgba(255,255,255,.8);
+    }
+    .posthire-subtitle {
+      font-family: "Inter", sans-serif;
+      font-size: clamp(1rem,2vw,1.25rem); font-weight: 400;
+      color: rgba(30,30,60,.8); line-height: 1.6; margin-bottom: 3rem;
+      max-width: 520px; margin-left: auto; margin-right: auto;
+    }
+    .posthire-divider {
+      width: 60px; height: 2px; background: rgba(0,0,0,.2);
+      margin: 2rem auto; border-radius: 2px;
+    }
+    .posthire-section-title {
+      font-family: "Syne", sans-serif; font-size: .7rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase; color: rgba(0,0,0,.45);
+      margin-bottom: 1.25rem; display: flex; align-items: center;
+      justify-content: center; gap: .75rem;
+    }
+    .posthire-section-title::before,.posthire-section-title::after {
+      content: ""; display: block; width: 30px; height: 1px;
+      background: rgba(0,0,0,.2);
+    }
+    .posthire-connects {
+      display: flex; flex-wrap: wrap; gap: .6rem;
+      justify-content: center; margin-bottom: 2.5rem;
+    }
+    .posthire-tag {
+      background: rgba(255,255,255,.65); border: 1px solid rgba(0,0,0,.12);
+      border-radius: 100px; padding: .45rem 1rem;
+      font-family: "Inter", sans-serif; font-size: .8rem; font-weight: 500;
+      color: #1a1a2e; backdrop-filter: blur(8px);
+      transition: all .25s ease; cursor: default;
+    }
+    .posthire-tag:hover { background: rgba(255,255,255,.9); transform: translateY(-2px); }
+    .posthire-mission {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(1rem,2vw,1.2rem); font-weight: 500;
+      color: rgba(30,30,60,.9); font-style: italic;
+      margin-bottom: 2.5rem; line-height: 1.5;
+    }
+    .posthire-benefits {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: .75rem; margin-bottom: 2.5rem; text-align: left;
+    }
+    @media(max-width:520px){ .posthire-benefits{ grid-template-columns:1fr; } }
+    .posthire-benefit-item {
+      background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.1);
+      border-radius: 12px; padding: 1rem 1.25rem; backdrop-filter: blur(8px);
+      display: flex; align-items: flex-start; gap: .75rem; transition: all .25s ease;
+    }
+    .posthire-benefit-item:hover { background: rgba(255,255,255,.85); transform: translateY(-2px); }
+    .posthire-benefit-icon { font-size: 1rem; flex-shrink: 0; margin-top: .1rem; }
+    .posthire-benefit-text {
+      font-family: "Inter", sans-serif; font-size: .82rem; font-weight: 400;
+      color: rgba(30,30,60,.85); line-height: 1.5;
+    }
+    .posthire-status-bar {
+      display: flex; gap: .6rem; justify-content: center;
+      margin-bottom: 2.5rem; flex-wrap: wrap;
+    }
+    .posthire-status-dot {
+      display: flex; align-items: center; gap: .5rem;
+      background: rgba(255,255,255,.65); border: 1px solid rgba(0,0,0,.1);
+      border-radius: 100px; padding: .4rem .9rem;
+      font-family: "Inter", sans-serif; font-size: .75rem; color: rgba(30,30,60,.8);
+    }
+    .posthire-status-dot .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #16a34a; box-shadow: 0 0 8px #16a34a;
+      animation: pulse-dot 2s ease-in-out infinite; flex-shrink: 0;
+    }
+    @keyframes pulse-dot {
+      0%,100%{ opacity:1; transform:scale(1); }
+      50%{ opacity:.6; transform:scale(.8); }
+    }
+    .posthire-cta-wrap { margin-top: .5rem; margin-bottom: 1.5rem; }
+    .posthire-cta {
+      display: inline-flex; align-items: center; gap: .75rem;
+      background: #1a1a2e; color: white;
+      font-family: "Syne", sans-serif; font-size: .95rem; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase;
+      padding: 1rem 2.5rem; border-radius: 100px; border: none;
+      cursor: pointer; transition: all .3s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25); text-decoration: none;
+    }
+    .posthire-cta:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(0,0,0,.35); background: #2d2d5e; }
+    .posthire-cta-arrow { font-size: 1.1rem; transition: transform .3s ease; display: inline-block; }
+    .posthire-cta:hover .posthire-cta-arrow { transform: translateX(4px); }
+    .posthire-spots {
+      font-family: "Inter", sans-serif; font-size: .75rem;
+      color: rgba(30,30,60,.5); letter-spacing: .05em; text-transform: uppercase;
+    }
+
+    /* ── WAITLIST FORM ── */
+    .waitlist-form {
+      width: 100%;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.1);
+      border-radius: 24px; padding: 2rem;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .waitlist-row { display: flex; gap: .75rem; margin-bottom: .75rem; }
+    .waitlist-field { flex: 1; }
+    .waitlist-field.full { flex: 1 0 100%; }
+    .waitlist-input {
+      width: 100%; height: 50px; padding: 0 1.1rem;
+      background: rgba(255,255,255,.8); border: 1px solid rgba(0,0,0,.15);
+      border-radius: 12px; color: #1a1a2e;
+      font-family: "Inter", sans-serif; font-size: .9rem;
+      outline: none; transition: all .3s ease;
+    }
+    .waitlist-input::placeholder { color: rgba(30,30,60,.4); }
+    .waitlist-input:focus { border-color: #1a1a2e; background: white; }
+    .role-selector { display: flex; gap: .75rem; width: 100%; }
+    .role-btn {
+      flex: 1; padding: .9rem 1rem;
+      background: rgba(255,255,255,.6); border: 1.5px solid rgba(0,0,0,.12);
+      border-radius: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; gap: .2rem;
+      transition: all .25s ease; text-align: left;
+    }
+    .role-btn:hover { background: rgba(255,255,255,.85); border-color: rgba(0,0,0,.25); }
+    .role-btn.active { background: white; border-color: #1a1a2e; box-shadow: 0 0 0 3px rgba(26,26,46,.08); }
+    .role-icon { font-size: 1.2rem; }
+    .role-label { font-family: "Syne", sans-serif; font-size: .85rem; font-weight: 600; color: #1a1a2e; }
+    .role-desc { font-family: "Inter", sans-serif; font-size: .7rem; color: rgba(30,30,60,.5); }
+    .submit-full { width: 100%; justify-content: center; margin-top: 1rem; height: 54px; border-radius: 14px; font-size: 1rem; }
+    .waitlist-error {
+      margin-top: .6rem; font-family: "Inter", sans-serif;
+      font-size: .78rem; color: #dc2626; min-height: 1rem; text-align: center;
+    }
+    .posthire-cta.loading { opacity: .7; pointer-events: none; }
+    .waitlist-success {
+      text-align: center; padding: 2rem 1.5rem;
+      background: rgba(255,255,255,.7); border: 1px solid rgba(0,0,0,.1);
+      border-radius: 24px; backdrop-filter: blur(10px);
+      animation: fadeUp .5s ease;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .success-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+    .success-title { font-family: "Syne", sans-serif; font-size: 1.3rem; font-weight: 700; color: #1a1a2e; margin-bottom: .4rem; }
+    .success-sub { font-family: "Inter", sans-serif; font-size: .875rem; color: rgba(30,30,60,.65); }
+
+    @media (max-width: 600px) {
+      .waitlist-form { padding: 1.25rem; }
+      .waitlist-row { flex-direction: column; gap: .6rem; }
+      .role-selector { flex-direction: column; }
+    }
+
+
+
+    /* ── MOBILE RESPONSIVE ── */
+    @media (max-width: 768px) {
+
+      /* PostHire scroll padding */
+      .posthire-scroll {
+        padding: 3rem 1.25rem 4rem;
+      }
+
+      .posthire-badge {
+        font-size: .65rem; padding: .35rem 1rem; margin-bottom: 1.25rem;
+      }
+
+      .posthire-subtitle {
+        font-size: .95rem; margin-bottom: 2rem;
+      }
+
+      .posthire-mission {
+        font-size: .95rem; margin-bottom: 1.75rem;
+      }
+
+      .posthire-connects { gap: .4rem; margin-bottom: 2rem; }
+      .posthire-tag { font-size: .72rem; padding: .35rem .8rem; }
+
+      .posthire-benefits {
+        grid-template-columns: 1fr;
+        gap: .6rem; margin-bottom: 2rem;
+      }
+      .posthire-benefit-item { padding: .85rem 1rem; }
+      .posthire-benefit-text { font-size: .8rem; }
+
+      .posthire-status-bar { gap: .4rem; margin-bottom: 2rem; }
+      .posthire-status-dot { font-size: .68rem; padding: .35rem .75rem; }
+
+      .posthire-cta {
+        font-size: .82rem; padding: .85rem 2rem;
+        width: 100%; justify-content: center;
+      }
+
+      .posthire-divider { margin: 1.5rem auto; }
+    }
+
+    @media (max-width: 480px) {
+      .posthire-scroll { padding: 4.5rem 1rem 3rem; }
+      .posthire-card { max-width: 100%; }
+      .posthire-section-title { font-size: .6rem; }
+      .posthire-section-title::before,
+      .posthire-section-title::after { width: 20px; }
+    }
+
+  </style>
+</head>
+<body>
+
+
+  <!-- PostHire Content -->
+  <div class="posthire-overlay">
+    <div class="posthire-scroll">
+      <div class="posthire-card">
+        <div class="posthire-badge">🚀 Launching Soon</div>
+        <h1 class="posthire-title">PostHire</h1>
+        <p class="posthire-subtitle">
+          We're building a platform where Creators and Founders collaborate for paid opportunities — faster, smarter, and more transparently.
+        </p>
+        <div class="posthire-section-title">🎯 What is PostHire?</div>
+        <p class="posthire-mission">Make paid collaborations structured, reliable, and accessible.</p>
+        <div class="posthire-connects">
+          <span class="posthire-tag">📸 Instagram</span>
+          <span class="posthire-tag">▶️ YouTube</span>
+          <span class="posthire-tag">✍️ Medium</span>
+          <span class="posthire-tag">📬 Substack</span>
+          <span class="posthire-tag">💻 Hashnode</span>
+          <span class="posthire-tag">🎨 Patreon</span>
+          <span class="posthire-tag">🚀 Startup Founders</span>
+          <span class="posthire-tag">📢 Marketers</span>
+        </div>
+        <div class="posthire-divider"></div>
+        <div class="posthire-section-title">🔒 Why Join Early?</div>
+        <div class="posthire-benefits">
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">⚡</span>
+            <span class="posthire-benefit-text">Early access before public launch</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">🥇</span>
+            <span class="posthire-benefit-text">Priority onboarding</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">🤝</span>
+            <span class="posthire-benefit-text">Exclusive early collaboration opportunities</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">🛠</span>
+            <span class="posthire-benefit-text">Shape the platform with your feedback</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">✅</span>
+            <span class="posthire-benefit-text">First access to verified collaboration listings</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">📣</span>
+            <span class="posthire-benefit-text">Direct updates from the founding team</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">🏆</span>
+            <span class="posthire-benefit-text">Build your profile before competition increases</span>
+          </div>
+          <div class="posthire-benefit-item">
+            <span class="posthire-benefit-icon">🎁</span>
+            <span class="posthire-benefit-text">Eligible for special launch benefits</span>
+          </div>
+        </div>
+        <div class="posthire-section-title">🛠 Current Status</div>
+        <div class="posthire-status-bar">
+          <div class="posthire-status-dot"><span class="dot"></span> In Active Development</div>
+          <div class="posthire-status-dot"><span class="dot"></span> Core Systems Being Tested</div>
+          <div class="posthire-status-dot"><span class="dot"></span> Launching Very Soon</div>
+        </div>
+        <div class="posthire-divider"></div>
+        <p class="posthire-mission">✨ Be First. Not Late.</p>
+        <div class="posthire-cta-wrap">
+          <div class="waitlist-form" id="waitlistForm">
+
+            <!-- Row 1: Name + Phone -->
+            <div class="waitlist-row">
+              <div class="waitlist-field">
+                <input type="text" id="waitlistName" class="waitlist-input" placeholder="Your full name" autocomplete="name" />
+              </div>
+              <div class="waitlist-field">
+                <input type="tel" id="waitlistPhone" class="waitlist-input" placeholder="Phone number" autocomplete="tel" />
+              </div>
+            </div>
+
+            <!-- Row 2: Email -->
+            <div class="waitlist-row">
+              <div class="waitlist-field full">
+                <input type="email" id="waitlistEmail" class="waitlist-input" placeholder="Email address" autocomplete="email" />
+              </div>
+            </div>
+
+            <!-- Row 3: Role selector -->
+            <div class="waitlist-row">
+              <div class="role-selector">
+                <button type="button" class="role-btn active" data-role="creator">
+                  <span class="role-icon">🎨</span>
+                  <span class="role-label">Creator</span>
+                  <span class="role-desc">Instagram, YouTube, Substack…</span>
+                </button>
+                <button type="button" class="role-btn" data-role="founder">
+                  <span class="role-icon">🚀</span>
+                  <span class="role-label">Founder / Brand</span>
+                  <span class="role-desc">Startup, product, marketing…</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button class="posthire-cta submit-full" id="waitlistBtn" onclick="submitWaitlist()">
+              Join the Waiting List <span class="posthire-cta-arrow">→</span>
+            </button>
+            <p class="waitlist-error" id="waitlistError"></p>
+
+          </div>
+
+          <div class="waitlist-success" id="waitlistSuccess" style="display:none;">
+            <div class="success-icon">🎉</div>
+            <p class="success-title">You're on the list!</p>
+            <p class="success-sub">We'll notify you the moment PostHire launches.</p>
+          </div>
+        </div>
+        <p class="posthire-spots">Spots are limited — secure your early access today</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Snow Explorer Background -->
+  <div id="root"></div>
+  <script src='https://assets.codepen.io/453571/explorer.js'></script>
+  <script>
+    // Auto-start the snow scene without requiring user click/error
+    function triggerExplorer() {
+      const root = document.getElementById('root');
+      const targets = [document, window, root].filter(Boolean);
+
+      // Simulate click at center of screen
+      targets.forEach(t => {
+        t.dispatchEvent(new MouseEvent('click',      { bubbles:true, cancelable:true, clientX: window.innerWidth/2,  clientY: window.innerHeight/2 }));
+        t.dispatchEvent(new MouseEvent('mousedown',  { bubbles:true, cancelable:true, clientX: window.innerWidth/2,  clientY: window.innerHeight/2 }));
+        t.dispatchEvent(new MouseEvent('mouseup',    { bubbles:true, cancelable:true, clientX: window.innerWidth/2,  clientY: window.innerHeight/2 }));
+        t.dispatchEvent(new MouseEvent('mousemove',  { bubbles:true, cancelable:true, clientX: window.innerWidth/2,  clientY: window.innerHeight/2 }));
+        t.dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, cancelable:true, clientX: window.innerWidth/2, clientY: window.innerHeight/2 }));
+        t.dispatchEvent(new KeyboardEvent('keydown', { bubbles:true, cancelable:true, key:'ArrowUp', keyCode:38 }));
+        t.dispatchEvent(new KeyboardEvent('keyup',   { bubbles:true, cancelable:true, key:'ArrowUp', keyCode:38 }));
+        t.dispatchEvent(new TouchEvent('touchstart', { bubbles:true, cancelable:true }));
+      });
+    }
+
+    // Fire immediately, then retry a few times to catch after explorer.js fully initializes
+    triggerExplorer();
+    setTimeout(triggerExplorer, 200);
+    setTimeout(triggerExplorer, 600);
+    setTimeout(triggerExplorer, 1200);
+    window.addEventListener('load', () => {
+      triggerExplorer();
+      setTimeout(triggerExplorer, 300);
+      setTimeout(triggerExplorer, 800);
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIeliFe5R59Ns9UCmYPylhDuMFCbtLFKE",
+      authDomain: "posthire-waitlist.firebaseapp.com",
+      projectId: "posthire-waitlist",
+      storageBucket: "posthire-waitlist.firebasestorage.app",
+      messagingSenderId: "986129532249",
+      appId: "1:986129532249:web:ed19caf6b46027846c7848",
+      measurementId: "G-LNX26K9701"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp);
+    const analytics = getAnalytics(firebaseApp);
+
+    // Expose submit function globally
+    window.submitWaitlist = async function() {
+      const nameInput  = document.getElementById("waitlistName");
+      const phoneInput = document.getElementById("waitlistPhone");
+      const emailInput = document.getElementById("waitlistEmail");
+      const btn        = document.getElementById("waitlistBtn");
+      const errorEl    = document.getElementById("waitlistError");
+      const formEl     = document.getElementById("waitlistForm");
+      const successEl  = document.getElementById("waitlistSuccess");
+
+      const name  = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const role  = document.querySelector(".role-btn.active")?.dataset.role || "creator";
+
+      errorEl.textContent = "";
+
+      // Validation
+      if (!name)  { errorEl.textContent = "Please enter your full name."; nameInput.focus(); return; }
+      if (!phone) { errorEl.textContent = "Please enter your phone number."; phoneInput.focus(); return; }
+      if (!email) { errorEl.textContent = "Please enter your email address."; emailInput.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorEl.textContent = "Please enter a valid email address."; emailInput.focus(); return; }
+
+      // Loading
+      btn.classList.add("loading");
+      const arrow = btn.querySelector(".posthire-cta-arrow");
+      const origText = btn.childNodes[0].textContent;
+      btn.childNodes[0].textContent = "Submitting...";
+      if (arrow) arrow.style.display = "none";
+
+      try {
+        // Duplicate check
+        const q = query(collection(db, "waitlist"), where("email", "==", email));
+        const existing = await getDocs(q);
+        if (!existing.empty) {
+          errorEl.textContent = "You're already on the waitlist! We'll be in touch soon. 🎉";
+          btn.classList.remove("loading");
+          btn.childNodes[0].textContent = origText;
+          if (arrow) arrow.style.display = "";
+          return;
+        }
+
+        // Save to Firestore
+        await addDoc(collection(db, "waitlist"), {
+          name,
+          phone,
+          email,
+          role,
+          joinedAt: serverTimestamp(),
+          source: "landing-page"
+        });
+
+        // Show success
+        formEl.style.display = "none";
+        successEl.style.display = "block";
+
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = "Something went wrong. Please try again.";
+        btn.classList.remove("loading");
+        btn.childNodes[0].textContent = origText;
+        if (arrow) arrow.style.display = "";
+      }
+    };
+
+    // Enter key support
+    ["waitlistName","waitlistPhone","waitlistEmail"].forEach(id => {
+      document.getElementById(id).addEventListener("keydown", e => {
+        if (e.key === "Enter") window.submitWaitlist();
+      });
+    });
+
+    // Role toggle
+    document.querySelectorAll(".role-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+  </script>
+
+</body>
+</html>
